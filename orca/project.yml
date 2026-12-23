@@ -1,0 +1,33 @@
+name: ORCAAstroLab
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    PRODUCT_BUNDLE_IDENTIFIER: com.crismunoz303.orcaastrolab
+    PRODUCT_NAME: ORCAAstroLab
+    CODE_SIGN_STYLE: Manual
+targets:
+  ORCAAstroLab:
+    type: application
+    platform: iOS
+    sources:
+      - path: ORCAAstroLab/App
+      - path: ORCAAstroLab/Core
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.crismunoz303.orcaastrolab
+        PRODUCT_MODULE_NAME: ORCAAstroLab
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: ORCA AstroLab
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  ORCAAstroLab:
+    build:
+      targets:
+        ORCAAstroLab: all
