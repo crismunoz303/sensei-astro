@@ -1,0 +1,65 @@
+name: ORCA AstroLab - iPhone Build
+
+on:
+  push:
+    branches: [orca-astrolab]
+    paths:
+      - 'orca/**'
+      - '.github/workflows/orca-astrolab-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: macos-15
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: orca
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run deterministic processing-core tests
+        run: swift test
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate --spec project.yml
+      - name: Build unsigned iPhone Release
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ORCAAstroLab.xcodeproj \
+            -scheme ORCAAstroLab \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            build
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH='build/Build/Products/Release-iphoneos/ORCAAstroLab.app'
+          test -d "$APP_PATH"
+          mkdir -p package/Payload
+          cp -R "$APP_PATH" package/Payload/
+          cd package
+          zip -qry ../ORCA-AstroLab-alpha-0.1-unsigned.ipa Payload
+      - name: Verify IPA structure
+        run: |
+          set -euo pipefail
+          unzip -l package/ORCA-AstroLab-alpha-0.1-unsigned.ipa
+          unzip -p package/ORCA-AstroLab-alpha-0.1-unsigned.ipa Payload/ORCAAstroLab.app/Info.plist > /tmp/orca-info.plist
+          plutil -lint /tmp/orca-info.plist
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORCA-AstroLab-alpha-0.1-unsigned-IPA
+          path: orca/ORCA-AstroLab-alpha-0.1-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
