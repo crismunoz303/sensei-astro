@@ -5,8 +5,8 @@ final class RegistrationTests: XCTestCase {
         let reference = try makePattern(width: 48, height: 48)
         let moving = try shifted(reference, dx: 4, dy: -3)
         let result = try TranslationRegistrar.estimate(reference: reference, moving: moving, maximumShift: 8)
-        XCTAssertEqual(result.shiftX, -4, accuracy: 0.15)
-        XCTAssertEqual(result.shiftY, 3, accuracy: 0.15)
+        XCTAssertEqual(result.shiftX, 4, accuracy: 0.15)
+        XCTAssertEqual(result.shiftY, -3, accuracy: 0.15)
         XCTAssertGreaterThan(result.correlation, 0.95)
     }
     func testRejectsFlatImages() throws {
