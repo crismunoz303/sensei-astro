@@ -53,8 +53,8 @@ jobs:
       - name: Verify IPA structure
         run: |
           set -euo pipefail
-          unzip -l package/ORCA-AstroLab-alpha-0.1-unsigned.ipa
-          unzip -p package/ORCA-AstroLab-alpha-0.1-unsigned.ipa Payload/ORCAAstroLab.app/Info.plist > /tmp/orca-info.plist
+          unzip -l ORCA-AstroLab-alpha-0.1-unsigned.ipa
+          unzip -p ORCA-AstroLab-alpha-0.1-unsigned.ipa Payload/ORCAAstroLab.app/Info.plist > /tmp/orca-info.plist
           plutil -lint /tmp/orca-info.plist
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
